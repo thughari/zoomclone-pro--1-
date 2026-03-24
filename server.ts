@@ -70,6 +70,11 @@ async function startServer() {
       io.to(roomId).emit('receive-message', { message, sender, timestamp: new Date().toISOString() });
     });
 
+    // Participant media state updates (e.g., screen sharing)
+    socket.on('media-state', ({ roomId, isScreenSharing }) => {
+      socket.to(roomId).emit('media-state', { userId: socket.id, isScreenSharing });
+    });
+
     socket.on('disconnect', () => {
       const user = users.get(socket.id);
       if (user) {

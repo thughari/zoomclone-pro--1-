@@ -135,6 +135,10 @@ export function MeetingRoom() {
         newSocket.on('receive-message', (msg) => {
           addMessage({ id: uuidv4(), ...msg });
         });
+
+        newSocket.on('media-state', ({ userId, isScreenSharing }) => {
+          updateParticipant(userId, { isScreenSharing });
+        });
       })
       .catch(err => console.error("Failed to get local stream", err));
 
@@ -159,6 +163,10 @@ export function MeetingRoom() {
   // Handle screen sharing
   useEffect(() => {
     if (!socket || !localStream) return;
+
+    if (roomId) {
+      socket.emit('media-state', { roomId, isScreenSharing });
+    }
 
     if (isScreenSharing) {
       navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
@@ -229,7 +237,7 @@ export function MeetingRoom() {
         useMeetingStore.getState().setScreenStream(null);
       }
     }
-  }, [isScreenSharing]);
+  }, [isScreenSharing, localStream, roomId, socket]);
 
   const createPeer = (targetUserId: string, socket: Socket, stream: MediaStream, isInitiator: boolean) => {
     const peer = new RTCPeerConnection(ICE_SERVERS);
@@ -316,6 +324,7 @@ export function MeetingRoom() {
               name={userName} 
               isAudioMuted={isAudioMuted}
               isVideoMuted={isVideoMuted}
+              isScreenSharing={isScreenSharing}
             />
             
             {/* Remote Videos */}
@@ -326,6 +335,7 @@ export function MeetingRoom() {
                 name={p.name} 
                 isAudioMuted={p.isAudioMuted}
                 isVideoMuted={p.isVideoMuted}
+                isScreenSharing={p.isScreenSharing}
               />
             ))}
           </div>
