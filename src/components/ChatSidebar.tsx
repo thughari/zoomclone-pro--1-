@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMeetingStore } from '../store/useMeetingStore';
 import { Send } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
@@ -7,7 +7,7 @@ export function ChatSidebar({ socket }: { socket: any }) {
   const { messages, userName, roomId } = useMeetingStore();
   const [input, setInput] = useState('');
 
-  const sendMessage = (e: React.FormEvent) => {
+  const sendMessage = (e: FormEvent) => {
     e.preventDefault();
     if (!input.trim() || !socket) return;
 

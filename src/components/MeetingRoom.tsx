@@ -30,7 +30,8 @@ export function MeetingRoom() {
     removeParticipant,
     updateParticipant,
     addMessage,
-    setRoomId
+    setRoomId,
+    setPasscode
   } = useMeetingStore();
 
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -42,7 +43,11 @@ export function MeetingRoom() {
   useEffect(() => {
     if (!roomId || !userName) return;
 
-    const newSocket = io();
+    const socketServerUrl = import.meta.env.VITE_SOCKET_URL || window.location.origin;
+    const newSocket = io(socketServerUrl, {
+      path: '/socket.io',
+      transports: ['websocket', 'polling'],
+    });
     setSocket(newSocket);
 
     // Get local media
@@ -53,16 +58,16 @@ export function MeetingRoom() {
         // Join room
         newSocket.emit('join-room', { roomId, name: userName, passcode });
 
-        newSocket.on('join-error', (msg) => {
+        newSocket.on('join-error', (msg: string) => {
           alert(msg);
-          handleLeave();
+          setRoomId(null);
         });
 
         newSocket.on('existing-users', (users: {id: string, name: string}[]) => {
           users.forEach(user => {
             addParticipant({ id: user.id, name: user.name, isAudioMuted: false, isVideoMuted: false, isScreenSharing: false });
-            // Create peer connection as responder (isInitiator=false) - will wait for offer
-            const peer = createPeer(user.id, newSocket, stream, false);
+            // New participant initiates offers to existing users.
+            const peer = createPeer(user.id, newSocket, stream, true);
             peersRef.current.set(user.id, peer);
           });
         });
@@ -141,7 +146,7 @@ export function MeetingRoom() {
         localStream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [roomId, userName]);
+  }, [roomId, userName, passcode, addParticipant, addMessage, removeParticipant, setLocalStream, setRoomId, updateParticipant]);
 
   // Handle local mute/unmute
   useEffect(() => {
@@ -270,6 +275,7 @@ export function MeetingRoom() {
 
   const handleLeave = () => {
     setRoomId(null);
+    setPasscode(null);
     if (localStream) {
       localStream.getTracks().forEach(track => track.stop());
     }

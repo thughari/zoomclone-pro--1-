@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 interface VideoPlayerProps {
+  key?: string;
   stream: MediaStream | null;
   isLocal?: boolean;
   name: string;
