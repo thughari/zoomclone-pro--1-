@@ -1,0 +1,9 @@
+{
+  "name": "ZoomClone Pro",
+  "description": "A production-grade video conferencing application UI and signaling server.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "display-capture"
+  ]
+}
