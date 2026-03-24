@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMeetingStore } from './store/useMeetingStore';
 import { MeetingRoom } from './components/MeetingRoom';
 import { Video, Users } from 'lucide-react';
@@ -17,7 +17,7 @@ export default function App() {
     return Math.floor(1000 + Math.random() * 9000).toString();
   };
 
-  const handleJoin = (e: React.FormEvent) => {
+  const handleJoin = (e: FormEvent) => {
     e.preventDefault();
     if (inputId.trim() && inputName.trim() && inputPasscode.trim()) {
       setUserName(inputName.trim());
