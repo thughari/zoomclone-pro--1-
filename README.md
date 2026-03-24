@@ -16,5 +16,13 @@ View your app in AI Studio: https://ai.studio/apps/cb9ecfee-5b25-4483-b789-fa2be
 1. Install dependencies:
    `npm install`
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+3. Run the app with the integrated Socket.IO + Vite server:
    `npm run dev`
+4. Open:
+   `http://localhost:3000`
+
+### Optional: front-end only mode
+
+If you only need the Vite front-end (no meeting/signaling backend), run:
+
+`npm run dev:vite`
