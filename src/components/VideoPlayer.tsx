@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
 
 interface VideoPlayerProps {
+  key?: string;
   stream: MediaStream | null;
   isLocal?: boolean;
   name: string;
   isAudioMuted?: boolean;
   isVideoMuted?: boolean;
+  isScreenSharing?: boolean;
 }
 
-export function VideoPlayer({ stream, isLocal = false, name, isAudioMuted, isVideoMuted }: VideoPlayerProps) {
+export function VideoPlayer({ stream, isLocal = false, name, isAudioMuted, isVideoMuted, isScreenSharing = false }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function VideoPlayer({ stream, isLocal = false, name, isAudioMuted, isVid
           autoPlay
           playsInline
           muted={isLocal} // Always mute local video to prevent echo
-          className={`w-full h-full object-cover ${isLocal ? 'scale-x-[-1]' : ''}`}
+          className={`w-full h-full ${isScreenSharing ? 'object-contain bg-black' : 'object-cover'} ${isLocal && !isScreenSharing ? 'scale-x-[-1]' : ''}`}
         />
       ) : (
         <div className="flex flex-col items-center justify-center w-full h-full bg-zinc-800">
